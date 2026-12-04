@@ -257,6 +257,59 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .reveal.is-in { opacity: 1; transform: none; }
 .no-js .reveal { opacity: 1; transform: none; }
 
+/* Animated gradient borders + glowing outlines */
+@property --a { syntax: "<angle>"; initial-value: 0deg; inherits: true; }
+@property --ring-o { syntax: "<number>"; initial-value: 1; inherits: true; }
+:root { --ring: conic-gradient(from var(--a), #2563eb, #22d3ee, #a78bfa, #d9c7a3, #2563eb); }
+
+/* The ring: a 1.5px conic gradient that spins around the edge */
+.eyebrow, .hero__facts, .device, .card, .spec, .trust__item, .btn--grad, .tabs { position: relative; }
+.eyebrow::after, .hero__facts::after, .device::after, .card::after, .spec::after, .trust__item::after, .btn--grad::after, .tabs::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
+  background: var(--ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: var(--ring-o);
+  transition: opacity .5s var(--ease);
+}
+.eyebrow, .hero__facts, .device, .card, .spec, .trust__item, .btn--grad, .tabs { animation: spin 7s linear infinite; }
+@keyframes spin { to { --a: 360deg; } }
+
+/* Quieter by default, full strength on hover */
+.hero__facts, .tabs, .spec { --ring-o: .55; }
+.card, .trust__item { --ring-o: 0; }
+.card:hover, .trust__item:hover, .card:focus-within, .trust__item:focus-within { --ring-o: 1; }
+.card--xl { --ring-o: 1; }
+.btn--grad::after { padding: 1px; background: conic-gradient(from var(--a), rgba(255,255,255,.9), rgba(255,255,255,.1) 25%, rgba(103,232,249,.9) 50%, rgba(255,255,255,.1) 75%, rgba(255,255,255,.9)); }
+
+/* The glow: two coloured light sources orbiting with the ring */
+.card--xl, .btn--grad, .device {
+  --gx: calc(cos(var(--a)) * 16px); --gy: calc(sin(var(--a)) * 16px);
+}
+.card--xl {
+  box-shadow: 0 0 60px -20px rgba(37,99,235,.6);
+  box-shadow: var(--gx) var(--gy) 60px -18px rgba(37,99,235,.65), calc(var(--gx) * -1) calc(var(--gy) * -1) 60px -18px rgba(34,211,238,.5);
+}
+.btn--grad, .btn--grad:hover {
+  box-shadow: 0 10px 40px -10px rgba(37,99,235,.7);
+  box-shadow: var(--gx) var(--gy) 26px -6px rgba(37,99,235,.75), calc(var(--gx) * -1) calc(var(--gy) * -1) 26px -6px rgba(34,211,238,.6), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.device {
+  box-shadow: var(--gx) var(--gy) 90px -30px rgba(37,99,235,.75), calc(var(--gx) * -1) calc(var(--gy) * -1) 90px -30px rgba(34,211,238,.55), 0 30px 60px -30px #000, inset 0 1px 0 rgba(255,255,255,.08);
+}
+.card:hover { box-shadow: 0 0 0 1px rgba(96,165,250,.08), 0 20px 60px -30px rgba(34,211,238,.55); }
+.trust__item { transition: box-shadow .5s var(--ease); }
+.trust__item:hover { box-shadow: 0 20px 60px -30px rgba(217,199,163,.45); }
+
+/* The phone mock gets a glowing gradient outline on its screen */
+.phone__screen { position: relative; }
+.phone__screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--a), transparent, #22d3ee 20%, transparent 40%, transparent 60%, #2563eb 80%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin 5s linear infinite; }
+.ps__btn { box-shadow: 0 0 24px -4px rgba(34,211,238,.6); }
+
+
 /* Responsive */
 @media (max-width: 1024px) {
   .bento { grid-template-columns: repeat(2, 1fr); }
@@ -299,6 +352,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   .device__url { transform: none; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .eyebrow, .hero__facts, .device, .card, .spec, .trust__item, .btn--grad, .tabs, .phone__screen::after { --a: 35deg; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
   .device { transform: none; }
